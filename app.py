@@ -1,3 +1,4 @@
+from datetime import datetime, timezone, timedelta
 import os
 import io
 import time
@@ -19,48 +20,69 @@ app = Flask(__name__)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 print("API KEY LOADED:", bool(GEMINI_API_KEY))
 
-def assign_municipal_email(city: str) -> str:
-    """Smart routing logic based on detected city."""
-    city_name = (city or "").lower()
-    routing_map = {
-        "indore": "nn.indore@mpurban.gov.in",
-        "burhanpur": "nn.burhanpur@mpurban.gov.in",
-        "bhopal": "nn.bhopal@mpurban.gov.in",
-        "gwalior": "nn.gwalior@mpurban.gov.in",
-        "jabalpur": "nn.jabalpur@mpurban.gov.in",
-        "ujjain": "nn.ujjain@mpurban.gov.in",
-    }
-    for key, email in routing_map.items():
-        if key in city_name:
-            return email
-    return "complaints@mpurban.gov.in"
+CITY_DIRECTORY = {
+    "indore": ("Indore Municipal Corporation", "nn.indore@mpurban.gov.in"),
+    "burhanpur": ("Burhanpur Municipal Corporation", "nn.burhanpur@mpurban.gov.in"),
+    "bhopal": ("Bhopal Municipal Corporation", "nn.bhopal@mpurban.gov.in"),
+    "gwalior": ("Gwalior Municipal Corporation", "nn.gwalior@mpurban.gov.in"),
+    "jabalpur": ("Jabalpur Municipal Corporation", "nn.jabalpur@mpurban.gov.in"),
+    "ujjain": ("Ujjain Municipal Corporation", "nn.ujjain@mpurban.gov.in"),
+}
+
+STATE_DIRECTORY = {
+    "madhya pradesh": ("MP Urban Administration & Development", "complaints@mpurban.gov.in"),
+}
+
+
+def resolve_authority(city: str, state: str):
+    """3-Tier Pan-India Routing: City -> State -> Dynamic National Fallback."""
+    city_clean = (city or "").strip()
+    state_clean = (state or "").strip()
+    city_lower = city_clean.lower()
+    state_lower = state_clean.lower()
+
+    # Tier 1: Exact/Partial City Match
+    for key, (authority_name, email) in CITY_DIRECTORY.items():
+        if key in city_lower:
+            return authority_name, email, True
+
+    # Tier 2: State-Level Fallback
+    for key, (authority_name, email) in STATE_DIRECTORY.items():
+        if key in state_lower:
+            return authority_name, email, True
+
+    # Tier 3: Pan-India Dynamic Fallback
+    if city_clean:
+        authority_name = f"{city_clean} Municipal Corporation / Local Body"
+    elif state_clean:
+        authority_name = f"{state_clean} Urban Local Body"
+    else:
+        authority_name = "Local Municipal Authority (India)"
+
+    return authority_name, "", False
 
 
 def reverse_geocode(lat: float, lng: float):
-    """Converts GPS coordinates to full address and city using OpenStreetMap Nominatim."""
     try:
-        url = "https://nominatim.openstreetmap.org/reverse"
-        params = {"lat": lat, "lon": lng, "format": "json"}
-        headers = {"User-Agent": "CivicSightWeb/1.0 (civic-issue-reporter)"}
-        resp = requests.get(url, params=params, headers=headers, timeout=8)
-
+        url = "https://api.bigdatacloud.net/data/reverse-geocode-client"
+        params = {"latitude": lat, "longitude": lng, "localityLanguage": "en"}
+        resp = requests.get(url, params=params, timeout=8)
         if resp.status_code == 200:
             data = resp.json()
-            display_name = data.get("display_name", f"Lat {lat}, Lng {lng}")
-            addr = data.get("address", {})
-            city = (
-                addr.get("city")
-                or addr.get("town")
-                or addr.get("state_district")
-                or addr.get("county")
-                or ""
-            )
-            return f"📍 Location: {display_name}", assign_municipal_email(city)
+            parts = [
+                data.get("locality"),
+                data.get("city"),
+                data.get("principalSubdivision"),
+                data.get("countryName"),
+            ]
+            clean_parts = list(dict.fromkeys([p for p in parts if p]))
+            address_str = ", ".join(clean_parts) if clean_parts else f"Lat {lat:.5f}, Lng {lng:.5f}"
+            city_check = f"{data.get('city', '')} {data.get('locality', '')}".strip()
+            email = assign_municipal_email(city_check)
+            return f"📍 Location: {address_str}", email
     except Exception:
         pass
-
-    return f"📍 Location: Lat {lat}, Lng {lng}", "complaints@mpurban.gov.in"
-
+    return f"📍 Location: Lat {lat:.5f}, Lng {lng:.5f}", "complaints@mpurban.gov.in"
 
 def compress_image_to_base64(image_file) -> str:
     img = Image.open(image_file.stream).convert("RGB")
@@ -69,11 +91,9 @@ def compress_image_to_base64(image_file) -> str:
     img.save(buffer, format="JPEG", quality=60)
     return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
-
 @app.route("/")
 def index():
     return render_template("index.html")
-
 
 @app.route("/api/location", methods=["POST"])
 def get_location_info():
@@ -84,9 +104,7 @@ def get_location_info():
     if lat is None or lng is None:
         return jsonify({"error": "Invalid coordinates"}), 400
 
-    address, target_email = reverse_geocode(lat, lng)
-    return jsonify({"address": address, "target_email": target_email})
-
+    return jsonify(reverse_geocode(lat, lng))
 
 @app.route("/api/analyze", methods=["POST"])
 def analyze_pothole():
@@ -162,7 +180,8 @@ def analyze_pothole():
             if response.status_code == 200:
                 res_json = response.json()
                 ai_text = res_json["candidates"][0]["content"]["parts"][0]["text"]
-                current_time = datetime.now().strftime("%d %b %Y, %I:%M %p")
+                ist = timezone(timedelta(hours=5, minutes=30))
+                current_time = datetime.now(ist).strftime("%d %b %Y, %I:%M %p IST")
                 final_report = f"{live_address}\n🕒 Time: {current_time}\n\n{ai_text}\n\n{closing_msg}"
                 return jsonify({"report": final_report})
 
