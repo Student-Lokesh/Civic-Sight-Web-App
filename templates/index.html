@@ -558,12 +558,9 @@
     }
 
     @keyframes pulse {
-
-      0%,
-      100% {
+      0%, 100% {
         opacity: 1;
       }
-
       50% {
         opacity: 0.4;
       }
@@ -644,10 +641,6 @@
           <a href="https://pgportal.gov.in/" target="_blank"
             style="color: var(--accent); text-decoration: underline;">CPGRAMS (All-India Portal)</a>.
         </div>
-      </div>
-      <div id="emailDisplay" class="authority-badge">
-        ✉️ Routed Authority: complaints@mpurban.gov.in
-      </div>
       </div>
 
       <div class="section-label">
@@ -746,7 +739,7 @@
 
         <div id="loaderBox" class="loader-box">
           <div class="spinner"></div>
-          <p id="loaderText" style="font-size: 0.9rem; color: var(--text-secondary);">Analyzing road severity with
+          <p id="loaderText" style="font-size: 0.9rem; color: var(--text-secondary);">Analyzing civic & sanitation hazard with
             Gemini Vision...</p>
         </div>
 
@@ -773,7 +766,7 @@
 
   <script>
     let currentAddress = "📍 Location: Not Fetched";
-    let targetEmail = "complaints@mpurban.gov.in";
+    let targetEmail = "";
     let generatedReport = "";
     let selectedFile = null;
     let cameraStream = null;
@@ -811,7 +804,6 @@
     /* Live Camera Functions */
     async function openCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        // Fallback to native mobile camera input
         nativeCameraInput.click();
         return;
       }
@@ -924,11 +916,11 @@
               body: JSON.stringify({ lat: latitude, lng: longitude })
             });
             const data = await res.json();
-            currentAddress = data.address;
+            currentAddress = data.address || `📍 Location: Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`;
             targetEmail = data.target_email || "";
 
             locDisplay.textContent = currentAddress;
-            authDisplay.textContent = `🏛️ ${data.authority_name}`;
+            authDisplay.textContent = `🏛️ ${data.authority_name || "Local Municipal Authority"}`;
             emailInput.value = targetEmail;
 
             if (!data.is_verified) {
@@ -943,11 +935,13 @@
           } catch {
             currentAddress = `📍 Location: Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`;
             locDisplay.textContent = currentAddress;
+            authDisplay.textContent = "🏛️ Local Municipal Authority";
           }
         },
         () => {
           currentAddress = "📍 Location: Permission denied or GPS OFF.";
           locDisplay.textContent = currentAddress;
+          authDisplay.textContent = "🏛️ Enter municipal email manually below";
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );

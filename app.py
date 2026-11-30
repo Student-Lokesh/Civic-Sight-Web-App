@@ -21,12 +21,33 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 print("API KEY LOADED:", bool(GEMINI_API_KEY))
 
 CITY_DIRECTORY = {
-    "indore": ("Indore Municipal Corporation", "nn.indore@mpurban.gov.in"),
+    # Madhya Pradesh (All 16 Municipal Corporations / Nagar Nigams)
+    "indore": ("Indore Municipal Corporation (IMC)", "nn.indore@mpurban.gov.in"),
+    "bhopal": ("Bhopal Municipal Corporation (BMC)", "nn.bhopal@mpurban.gov.in"),
     "burhanpur": ("Burhanpur Municipal Corporation", "nn.burhanpur@mpurban.gov.in"),
-    "bhopal": ("Bhopal Municipal Corporation", "nn.bhopal@mpurban.gov.in"),
     "gwalior": ("Gwalior Municipal Corporation", "nn.gwalior@mpurban.gov.in"),
     "jabalpur": ("Jabalpur Municipal Corporation", "nn.jabalpur@mpurban.gov.in"),
     "ujjain": ("Ujjain Municipal Corporation", "nn.ujjain@mpurban.gov.in"),
+    "dewas": ("Dewas Municipal Corporation", "nn.dewas@mpurban.gov.in"),
+    "sagar": ("Sagar Municipal Corporation", "nn.sagar@mpurban.gov.in"),
+    "satna": ("Satna Municipal Corporation", "nn.satna@mpurban.gov.in"),
+    "rewa": ("Rewa Municipal Corporation", "nn.rewa@mpurban.gov.in"),
+    "ratlam": ("Ratlam Municipal Corporation", "nn.ratlam@mpurban.gov.in"),
+    "khandwa": ("Khandwa Municipal Corporation", "nn.khandwa@mpurban.gov.in"),
+    "chhindwara": ("Chhindwara Municipal Corporation", "nn.chhindwara@mpurban.gov.in"),
+    "katni": ("Katni Municipal Corporation", "nn.katni@mpurban.gov.in"),
+    "singrauli": ("Singrauli Municipal Corporation", "nn.singrauli@mpurban.gov.in"),
+    "morena": ("Morena Municipal Corporation", "nn.morena@mpurban.gov.in"),
+
+    # Maharashtra (Major Municipal Corporations)
+    "mumbai": ("Brihanmumbai Municipal Corporation (BMC)", "mc@mcgm.gov.in"),
+    "pune": ("Pune Municipal Corporation (PMC)", "pmc@punecorporation.org"),
+    "pimpri": ("Pimpri-Chinchwad Municipal Corporation (PCMC)", "sarathi@pcmcindia.gov.in"),
+    "chinchwad": ("Pimpri-Chinchwad Municipal Corporation (PCMC)", "sarathi@pcmcindia.gov.in"),
+    "nagpur": ("Nagpur Municipal Corporation (NMC)", "nmc@nmcindia.gov.in"),
+    "thane": ("Thane Municipal Corporation (TMC)", "tmc@thanecity.gov.in"),
+    "navi mumbai": ("Navi Mumbai Municipal Corporation (NMMC)", "nmmc@nmmconline.com"),
+    "nashik": ("Nashik Municipal Corporation (NMC)", "commissioner@nmc.gov.in"),
 }
 
 STATE_DIRECTORY = {
@@ -34,32 +55,20 @@ STATE_DIRECTORY = {
 }
 
 
-def resolve_authority(city: str, state: str):
-    """3-Tier Pan-India Routing: City -> State -> Dynamic National Fallback."""
-    city_clean = (city or "").strip()
-    state_clean = (state or "").strip()
-    city_lower = city_clean.lower()
-    state_lower = state_clean.lower()
+def resolve_authority(city_text: str, state_text: str):
+    city_lower = (city_text or "").lower()
+    state_lower = (state_text or "").lower()
 
-    # Tier 1: Exact/Partial City Match
-    for key, (authority_name, email) in CITY_DIRECTORY.items():
+    for key, (auth_name, email) in CITY_DIRECTORY.items():
         if key in city_lower:
-            return authority_name, email, True
+            return auth_name, email, True
 
-    # Tier 2: State-Level Fallback
-    for key, (authority_name, email) in STATE_DIRECTORY.items():
+    for key, (auth_name, email) in STATE_DIRECTORY.items():
         if key in state_lower:
-            return authority_name, email, True
+            return auth_name, email, True
 
-    # Tier 3: Pan-India Dynamic Fallback
-    if city_clean:
-        authority_name = f"{city_clean} Municipal Corporation / Local Body"
-    elif state_clean:
-        authority_name = f"{state_clean} Urban Local Body"
-    else:
-        authority_name = "Local Municipal Authority (India)"
-
-    return authority_name, "", False
+    label = city_text.strip() or state_text.strip() or "Local"
+    return f"{label} Municipal Authority", "", False
 
 
 def reverse_geocode(lat: float, lng: float):
@@ -67,22 +76,39 @@ def reverse_geocode(lat: float, lng: float):
         url = "https://api.bigdatacloud.net/data/reverse-geocode-client"
         params = {"latitude": lat, "longitude": lng, "localityLanguage": "en"}
         resp = requests.get(url, params=params, timeout=8)
+
         if resp.status_code == 200:
             data = resp.json()
-            parts = [
-                data.get("locality"),
-                data.get("city"),
-                data.get("principalSubdivision"),
-                data.get("countryName"),
-            ]
-            clean_parts = list(dict.fromkeys([p for p in parts if p]))
-            address_str = ", ".join(clean_parts) if clean_parts else f"Lat {lat:.5f}, Lng {lng:.5f}"
-            city_check = f"{data.get('city', '')} {data.get('locality', '')}".strip()
-            email = assign_municipal_email(city_check)
-            return f"📍 Location: {address_str}", email
+            locality = data.get("locality") or ""
+            city = data.get("city") or ""
+            state = data.get("principalSubdivision") or ""
+            country = data.get("countryName") or "India"
+
+            parts = list(dict.fromkeys([p for p in [locality, city, state, country] if p]))
+            address_str = ", ".join(parts) if parts else f"Lat {lat:.5f}, Lng {lng:.5f}"
+
+            search_city = f"{city} {locality}".strip()
+            auth_name, target_email, is_verified = resolve_authority(search_city, state)
+
+            return {
+                "address": f"📍 Location: {address_str}",
+                "city": city or locality,
+                "state": state,
+                "authority_name": auth_name,
+                "target_email": target_email,
+                "is_verified": is_verified,
+            }
     except Exception:
         pass
-    return f"📍 Location: Lat {lat:.5f}, Lng {lng:.5f}", "complaints@mpurban.gov.in"
+
+    return {
+        "address": f"📍 Location: Lat {lat:.5f}, Lng {lng:.5f}",
+        "city": "",
+        "state": "",
+        "authority_name": "Local Municipal Authority",
+        "target_email": "",
+        "is_verified": False,
+    }
 
 def compress_image_to_base64(image_file) -> str:
     img = Image.open(image_file.stream).convert("RGB")
