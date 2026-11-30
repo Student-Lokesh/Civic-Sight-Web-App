@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicSight AI — Smart Civic Hazard Reporter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #111827;
+      --bg-surface: #1a2234;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hover: rgba(56, 189, 248, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-glow: rgba(14, 165, 233, 0.25);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --danger: #f43f5e;
+      --shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-surface: #f8fafc;
+      --border: #e2e8f0;
+      --border-hover: #0284c7;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent: #0284c7;
+      --accent-glow: rgba(2, 132, 199, 0.18);
+      --success: #059669;
+      --success-bg: rgba(5, 150, 105, 0.1);
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      display: grid; place-items: center; color: #fff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .brand-text h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-text span { font-size: 0.76rem; color: var(--text-secondary); display: block; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--success-bg); color: var(--success);
+      font-size: 0.78rem; font-weight: 600;
+    }
+
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--success); box-shadow: 0 0 8px var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    .theme-btn {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      color: var(--text-primary); width: 38px; height: 38px;
+      border-radius: 10px; display: grid; place-items: center;
+      cursor: pointer; transition: 0.2s;
+    }
+    .theme-btn:hover { border-color: var(--border-hover); }
+
+    .main-wrapper {
+      max-width: 1120px; width: 100%; margin: 28px auto;
+      padding: 0 20px 40px;
+      display: grid; grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px; align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px; box-shadow: var(--shadow);
+    }
+
+    .section-label {
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-secondary); font-weight: 700; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .location-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 20px;
+    }
+
+    .loc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .loc-info { font-size: 0.88rem; line-height: 1.45; color: var(--text-primary); font-weight: 500; }
+
+    .refresh-btn {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-secondary); padding: 6px 10px; border-radius: 8px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap; transition: 0.2s;
+    }
+    .refresh-btn:hover { color: var(--accent); border-color: var(--border-hover); }
+
+    .authority-badge {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; color: var(--success); font-weight: 600;
+    }
+
+    /* Camera + Upload Action Row */
+    .source-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .source-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 11px 12px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .source-btn:hover {
+      border-color: var(--accent);
+      background: rgba(14, 165, 233, 0.08);
+      color: var(--accent);
+    }
+
+    /* Live Camera Box */
+    .camera-wrapper {
+      display: none;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      background: #000;
+      margin-bottom: 12px;
+    }
+
+    .camera-wrapper video {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-controls {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      background: rgba(9, 13, 22, 0.9);
+    }
+
+    .cam-capture-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .cam-cancel-btn {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    /* Drag & Drop Upload Zone */
+    .drop-zone {
+      position: relative;
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      background: var(--bg-surface);
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(14, 165, 233, 0.06);
+    }
+
+    .upload-icon {
+      width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 12px;
+      background: rgba(14, 165, 233, 0.12); color: var(--accent);
+      display: grid; place-items: center;
+    }
+
+    .drop-title { font-size: 0.92rem; font-weight: 600; margin-bottom: 4px; }
+    .drop-sub { font-size: 0.78rem; color: var(--text-secondary); }
+
+    .preview-wrapper {
+      display: none; position: relative; border-radius: 14px;
+      overflow: hidden; border: 1px solid var(--border);
+    }
+
+    .preview-wrapper img { width: 100%; max-height: 270px; object-fit: cover; display: block; }
+
+    .preview-actions {
+      position: absolute; bottom: 10px; right: 10px;
+      display: flex; gap: 8px;
+    }
+
+    .overlay-btn {
+      background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(6px);
+      color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      padding: 7px 11px; border-radius: 8px;
+      font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+
+    /* Segmented Language Control */
+    .lang-group {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--bg-surface); padding: 5px;
+      border-radius: 12px; border: 1px solid var(--border); margin: 16px 0;
+    }
+
+    .lang-option { cursor: pointer; }
+    .lang-option input { display: none; }
+    .lang-option span {
+      display: block; text-align: center; padding: 10px; border-radius: 9px;
+      font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); transition: 0.2s;
+    }
+    .lang-option input:checked + span {
+      background: var(--accent); color: #ffffff;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .btn {
+      width: 100%; padding: 13px 18px; border: none; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.99); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff;
+      box-shadow: 0 8px 20px var(--accent-glow);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.4); transform: translateY(-1px);
+    }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      color: var(--text-primary); margin-top: 10px;
+    }
+    .btn-outline:hover { border-color: var(--border-hover); }
+
+    .report-surface {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; min-height: 310px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+
+    .empty-state { text-align: center; color: var(--text-secondary); padding: 24px 10px; }
+    .empty-state svg { margin-bottom: 12px; opacity: 0.5; }
+    .empty-state p { font-size: 0.9rem; line-height: 1.5; }
+
+    #reportText {
+      white-space: pre-wrap; font-size: 0.94rem; line-height: 1.65;
+      color: var(--text-primary); display: none;
+    }
+    .error-text { color: var(--danger) !important; font-weight: 500; }
+
+    .loader-box { display: none; text-align: center; padding: 28px 10px; }
+    .spinner {
+      width: 36px; height: 36px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      margin: 0 auto 14px; animation: spin 0.8s linear infinite;
+    }
+
+    .action-stack { margin-top: 16px; display: none; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #0f172a; color: #f8fafc; border: 1px solid var(--accent);
+      padding: 12px 18px; border-radius: 10px; font-size: 0.86rem; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      transform: translateY(80px); opacity: 0; transition: all 0.3s ease; z-index: 50;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    @media (max-width: 820px) {
+      .main-wrapper { grid-template-columns: 1fr; margin-top: 18px; }
+      .navbar { padding: 14px 16px; }
+      .status-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>CivicSight AI</h1>
+        <span>Smart Municipal Hazard Reporting</span>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <div class="status-pill"><span class="status-dot"></span> Gemini Vision Active</div>
+      <button class="theme-btn" onclick="toggleTheme()" title="Switch Theme" id="themeBtn">☀️</button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="main-wrapper">
+
+    <!-- Left Panel: GPS & Camera/Upload -->
+    <section class="panel">
+      <div class="section-label">
+        <span>1. Live Location & Routing</span>
+      </div>
+
+      <div class="location-card">
+        <div class="loc-top">
+          <div id="locationDisplay" class="loc-info">📍 Detecting live GPS coordinates...</div>
+          <button type="button" class="refresh-btn" onclick="fetchLocation()">↻ Refresh</button>
+        </div>
+        <div id="emailDisplay" class="authority-badge">
+          ✉️ Routed Authority: complaints@mpurban.gov.in
+        </div>
+      </div>
+
+      <div class="section-label">
+        <span>2. Capture or Upload Hazard Photo</span>
+      </div>
+
+      <!-- Hidden File Inputs -->
+      <input type="file" id="imageInput" accept="image/*" style="display: none;" />
+      <input type="file" id="nativeCameraInput" accept="image/*" capture="environment" style="display: none;" />
+      <canvas id="captureCanvas" style="display: none;"></canvas>
+
+      <!-- Dual Action Buttons -->
+      <div class="source-actions">
+        <button type="button" class="source-btn" onclick="openCamera()">
+          📸 Open Live Camera
+        </button>
+        <button type="button" class="source-btn" onclick="document.getElementById('imageInput').click()">
+          🖼️ Choose from Gallery
+        </button>
+      </div>
+
+      <!-- Live Camera Stream Container -->
+      <div class="camera-wrapper" id="cameraWrapper">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <div class="camera-controls">
+          <button type="button" class="cam-capture-btn" onclick="capturePhoto()">📷 Click Photo</button>
+          <button type="button" class="cam-cancel-btn" onclick="closeCamera()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Drag & Drop Fallback Zone -->
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('imageInput').click()">
+        <div class="upload-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="drop-title">Or drag & drop road, garbage, or civic issue photo</div>
+        <div class="drop-sub">JPG, PNG, WebP • Auto-compressed for fast AI analysis</div>
+      </div>
+
+      <!-- Captured / Uploaded Preview -->
+      <div class="preview-wrapper" id="previewWrapper">
+        <img id="preview" alt="Selected Hazard Preview" />
+        <div class="preview-actions">
+          <button type="button" class="overlay-btn" onclick="openCamera()">📸 Retake</button>
+          <button type="button" class="overlay-btn" onclick="document.getElementById('imageInput').click()">🖼️ Gallery</button>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top: 20px; margin-bottom: 0;">
+        <span>3. Report Language</span>
+      </div>
+
+      <div class="lang-group">
+        <label class="lang-option">
+          <input type="radio" name="lang" value="en" checked />
+          <span>English</span>
+        </label>
+        <label class="lang-option">
+          <input type="radio" name="lang" value="hi" />
+          <span>हिंदी (Hindi)</span>
+        </label>
+      </div>
+
+      <button id="analyzeBtn" class="btn btn-primary" onclick="analyzeImage()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Analyze Hazard with AI
+      </button>
+    </section>
+
+    <!-- Right Panel: AI Generated Report -->
+    <section class="panel">
+      <div class="section-label">
+        <span>Generated Municipal Complaint</span>
+        <span id="reportBadge" style="color: var(--accent); display: none;">● Ready to Dispatch</span>
+      </div>
+
+      <div class="report-surface">
+        <div id="emptyState" class="empty-state">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <p>Click a live photo or upload from gallery, then hit <strong>Analyze Hazard with AI</strong> to generate an official municipal complaint.</p>
+        </div>
+
+        <div id="loaderBox" class="loader-box">
+          <div class="spinner"></div>
+          <p id="loaderText" style="font-size: 0.9rem; color: var(--text-secondary);">Analyzing road severity with Gemini Vision...</p>
+        </div>
+
+        <div id="reportText"></div>
+      </div>
+
+      <div id="actionButtons" class="action-stack">
+        <button class="btn btn-success" onclick="sendEmail()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Send Official Complaint Email
+        </button>
+        <button class="btn btn-outline" onclick="copyReport()">
+          📋 Copy Formal Report
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast">Copied to clipboard!</div>
+
+  <script>
+    let currentAddress = "📍 Location: Not Fetched";
+    let targetEmail = "complaints@mpurban.gov.in";
+    let generatedReport = "";
+    let selectedFile = null;
+    let cameraStream = null;
+
+    const imageInput = document.getElementById("imageInput");
+    const nativeCameraInput = document.getElementById("nativeCameraInput");
+    const dropZone = document.getElementById("dropZone");
+    const cameraWrapper = document.getElementById("cameraWrapper");
+    const cameraVideo = document.getElementById("cameraVideo");
+    const captureCanvas = document.getElementById("captureCanvas");
+    const previewWrapper = document.getElementById("previewWrapper");
+    const preview = document.getElementById("preview");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const emptyState = document.getElementById("emptyState");
+    const loaderBox = document.getElementById("loaderBox");
+    const loaderText = document.getElementById("loaderText");
+    const reportText = document.getElementById("reportText");
+    const actionButtons = document.getElementById("actionButtons");
+    const reportBadge = document.getElementById("reportBadge");
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      document.getElementById("themeBtn").textContent = isDark ? "🌙" : "☀️";
+    }
+
+    /* Live Camera Functions */
+    async function openCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        // Fallback to native mobile camera input
+        nativeCameraInput.click();
+        return;
+      }
+
+      try {
+        closeCamera(false);
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        cameraVideo.srcObject = cameraStream;
+        cameraWrapper.style.display = "block";
+        dropZone.style.display = "none";
+        previewWrapper.style.display = "none";
+      } catch (err) {
+        showToast("Camera access denied or unavailable. Opening fallback...");
+        nativeCameraInput.click();
+      }
+    }
+
+    function closeCamera(restoreView = true) {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+      }
+      cameraVideo.srcObject = null;
+      cameraWrapper.style.display = "none";
+
+      if (restoreView) {
+        if (selectedFile) {
+          previewWrapper.style.display = "block";
+        } else {
+          dropZone.style.display = "block";
+        }
+      }
+    }
+
+    function capturePhoto() {
+      if (!cameraVideo.videoWidth) {
+        showToast("Camera is still loading, try again.");
+        return;
+      }
+
+      captureCanvas.width = cameraVideo.videoWidth;
+      captureCanvas.height = cameraVideo.videoHeight;
+      const ctx = captureCanvas.getContext("2d");
+      ctx.drawImage(cameraVideo, 0, 0, captureCanvas.width, captureCanvas.height);
+
+      captureCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const capturedFile = new File([blob], `civicsight_${Date.now()}.jpg`, { type: "image/jpeg" });
+        closeCamera(false);
+        handleFile(capturedFile);
+        showToast("Photo captured!");
+      }, "image/jpeg", 0.85);
+    }
+
+    function handleFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showToast("Please select a valid image file.");
+        return;
+      }
+      closeCamera(false);
+      selectedFile = file;
+      preview.src = URL.createObjectURL(file);
+      dropZone.style.display = "none";
+      previewWrapper.style.display = "block";
+      actionButtons.style.display = "none";
+      reportBadge.style.display = "none";
+      reportText.style.display = "none";
+      emptyState.style.display = "block";
+      emptyState.querySelector("p").innerHTML = "Photo ready! Select language and click <strong>Analyze Hazard with AI</strong>.";
+    }
+
+    imageInput.addEventListener("change", () => handleFile(imageInput.files[0]));
+    nativeCameraInput.addEventListener("change", () => handleFile(nativeCameraInput.files[0]));
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    function fetchLocation() {
+      const locDisplay = document.getElementById("locationDisplay");
+      locDisplay.textContent = "📍 Detecting live GPS coordinates...";
+
+      if (!navigator.geolocation) {
+        locDisplay.textContent = "📍 Geolocation not supported by this browser.";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          try {
+            const res = await fetch("/api/location", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ lat: latitude, lng: longitude })
+            });
+            const data = await res.json();
+            currentAddress = data.address;
+            targetEmail = data.target_email;
+            locDisplay.textContent = currentAddress;
+            document.getElementById("emailDisplay").textContent = `✉️ Routed Authority: ${targetEmail}`;
+          } catch {
+            currentAddress = `📍 Location: Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`;
+            locDisplay.textContent = currentAddress;
+          }
+        },
+        () => {
+          currentAddress = "📍 Location: Permission denied or GPS OFF.";
+          locDisplay.textContent = currentAddress;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    async function analyzeImage() {
+      if (!selectedFile) {
+        showToast("Please capture or upload an image first.");
+        return;
+      }
+
+      const lang = document.querySelector('input[name="lang"]:checked').value;
+      analyzeBtn.disabled = true;
+      emptyState.style.display = "none";
+      reportText.style.display = "none";
+      reportText.classList.remove("error-text");
+      actionButtons.style.display = "none";
+      reportBadge.style.display = "none";
+      loaderBox.style.display = "block";
+      loaderText.textContent = lang === "hi"
+        ? "AI फोटो का विश्लेषण कर रहा है... कृपया प्रतीक्षा करें..."
+        : "Analyzing civic & sanitation hazard with Gemini Vision...";
+
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+      formData.append("language", lang);
+      formData.append("address", currentAddress);
+
+      try {
+        const res = await fetch("/api/analyze", { method: "POST", body: formData });
+        const data = await res.json();
+        loaderBox.style.display = "none";
+        reportText.style.display = "block";
+
+        if (res.ok) {
+          generatedReport = data.report;
+          reportText.textContent = generatedReport;
+          actionButtons.style.display = "block";
+          reportBadge.style.display = "inline";
+          showToast("AI report generated!");
+        } else {
+          reportText.classList.add("error-text");
+          reportText.textContent = "Error: " + (data.error || "Analysis failed.");
+        }
+      } catch {
+        loaderBox.style.display = "none";
+        reportText.style.display = "block";
+        reportText.classList.add("error-text");
+        reportText.textContent = "Network error. Please check your connection.";
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+    }
+
+    function sendEmail() {
+      const subject = encodeURIComponent("Urgent: Civic & Sanitation Hazard Report");
+      const body = encodeURIComponent(generatedReport);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (isMobile) {
+        window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+      } else {
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(targetEmail)}&su=${subject}&body=${body}`;
+        window.open(gmailUrl, "_blank");
+      }
+    }
+
+    function copyReport() {
+      navigator.clipboard.writeText(generatedReport);
+      showToast("Complaint report copied to clipboard!");
+    }
+
+    window.onload = fetchLocation;
+  </script>
+</body>
+</html>
