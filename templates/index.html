@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CivicSight AI — Smart Civic Hazard Reporter</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
   <style>
     :root {
       --bg-main: #090d16;
@@ -67,78 +69,160 @@
       z-index: 20;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
     .brand-icon {
-      width: 38px; height: 38px; border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      display: grid; place-items: center; color: #fff;
+      display: grid;
+      place-items: center;
+      color: #fff;
       box-shadow: 0 4px 14px var(--accent-glow);
     }
 
-    .brand-text h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
-    .brand-text span { font-size: 0.76rem; color: var(--text-secondary); display: block; }
-    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text span {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
     .status-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 12px; border-radius: 999px;
-      background: var(--success-bg); color: var(--success);
-      font-size: 0.78rem; font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 600;
     }
 
     .status-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--success); box-shadow: 0 0 8px var(--success);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
       animation: pulse 2s infinite;
     }
 
     .theme-btn {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      color: var(--text-primary); width: 38px; height: 38px;
-      border-radius: 10px; display: grid; place-items: center;
-      cursor: pointer; transition: 0.2s;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: 0.2s;
     }
-    .theme-btn:hover { border-color: var(--border-hover); }
+
+    .theme-btn:hover {
+      border-color: var(--border-hover);
+    }
 
     .main-wrapper {
-      max-width: 1120px; width: 100%; margin: 28px auto;
+      max-width: 1120px;
+      width: 100%;
+      margin: 28px auto;
       padding: 0 20px 40px;
-      display: grid; grid-template-columns: 1.05fr 0.95fr;
-      gap: 24px; align-items: start;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
     }
 
     .panel {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 24px; box-shadow: var(--shadow);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
     }
 
     .section-label {
-      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--text-secondary); font-weight: 700; margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .location-card {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 16px; margin-bottom: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
     }
 
-    .loc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    .loc-info { font-size: 0.88rem; line-height: 1.45; color: var(--text-primary); font-weight: 500; }
+    .loc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .loc-info {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
 
     .refresh-btn {
-      background: transparent; border: 1px solid var(--border);
-      color: var(--text-secondary); padding: 6px 10px; border-radius: 8px;
-      font-size: 0.78rem; font-weight: 600; cursor: pointer;
-      white-space: nowrap; transition: 0.2s;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
     }
-    .refresh-btn:hover { color: var(--accent); border-color: var(--border-hover); }
+
+    .refresh-btn:hover {
+      color: var(--accent);
+      border-color: var(--border-hover);
+    }
 
     .authority-badge {
-      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
-      display: flex; align-items: center; gap: 8px;
-      font-size: 0.8rem; color: var(--success); font-weight: 600;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--success);
+      font-weight: 600;
     }
 
     /* Camera + Upload Action Row */
@@ -231,137 +315,288 @@
       transition: all 0.25s ease;
     }
 
-    .drop-zone:hover, .drop-zone.dragover {
+    .drop-zone:hover,
+    .drop-zone.dragover {
       border-color: var(--accent);
       background: rgba(14, 165, 233, 0.06);
     }
 
     .upload-icon {
-      width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 12px;
-      background: rgba(14, 165, 233, 0.12); color: var(--accent);
-      display: grid; place-items: center;
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      background: rgba(14, 165, 233, 0.12);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
     }
 
-    .drop-title { font-size: 0.92rem; font-weight: 600; margin-bottom: 4px; }
-    .drop-sub { font-size: 0.78rem; color: var(--text-secondary); }
+    .drop-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .drop-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
 
     .preview-wrapper {
-      display: none; position: relative; border-radius: 14px;
-      overflow: hidden; border: 1px solid var(--border);
+      display: none;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
     }
 
-    .preview-wrapper img { width: 100%; max-height: 270px; object-fit: cover; display: block; }
+    .preview-wrapper img {
+      width: 100%;
+      max-height: 270px;
+      object-fit: cover;
+      display: block;
+    }
 
     .preview-actions {
-      position: absolute; bottom: 10px; right: 10px;
-      display: flex; gap: 8px;
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      gap: 8px;
     }
 
     .overlay-btn {
-      background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(6px);
-      color: #fff; border: 1px solid rgba(255,255,255,0.2);
-      padding: 7px 11px; border-radius: 8px;
-      font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     /* Segmented Language Control */
     .lang-group {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      background: var(--bg-surface); padding: 5px;
-      border-radius: 12px; border: 1px solid var(--border); margin: 16px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 16px 0;
     }
 
-    .lang-option { cursor: pointer; }
-    .lang-option input { display: none; }
-    .lang-option span {
-      display: block; text-align: center; padding: 10px; border-radius: 9px;
-      font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); transition: 0.2s;
+    .lang-option {
+      cursor: pointer;
     }
-    .lang-option input:checked + span {
-      background: var(--accent); color: #ffffff;
+
+    .lang-option input {
+      display: none;
+    }
+
+    .lang-option span {
+      display: block;
+      text-align: center;
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: 0.2s;
+    }
+
+    .lang-option input:checked+span {
+      background: var(--accent);
+      color: #ffffff;
       box-shadow: 0 4px 12px var(--accent-glow);
     }
 
     .btn {
-      width: 100%; padding: 13px 18px; border: none; border-radius: 12px;
-      font-size: 0.95rem; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
       transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
     }
-    .btn:active { transform: scale(0.99); }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
 
     .btn-primary {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
       box-shadow: 0 8px 20px var(--accent-glow);
     }
+
     .btn-primary:hover:not(:disabled) {
-      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.4); transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.4);
+      transform: translateY(-1px);
     }
-    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
 
     .btn-success {
-      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
       box-shadow: 0 8px 18px rgba(16, 185, 129, 0.25);
     }
 
     .btn-outline {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      color: var(--text-primary); margin-top: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      margin-top: 10px;
     }
-    .btn-outline:hover { border-color: var(--border-hover); }
+
+    .btn-outline:hover {
+      border-color: var(--border-hover);
+    }
 
     .report-surface {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; min-height: 310px;
-      display: flex; flex-direction: column; justify-content: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
-    .empty-state { text-align: center; color: var(--text-secondary); padding: 24px 10px; }
-    .empty-state svg { margin-bottom: 12px; opacity: 0.5; }
-    .empty-state p { font-size: 0.9rem; line-height: 1.5; }
+    .empty-state {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 24px 10px;
+    }
+
+    .empty-state svg {
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
 
     #reportText {
-      white-space: pre-wrap; font-size: 0.94rem; line-height: 1.65;
-      color: var(--text-primary); display: none;
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+      display: none;
     }
-    .error-text { color: var(--danger) !important; font-weight: 500; }
 
-    .loader-box { display: none; text-align: center; padding: 28px 10px; }
+    .error-text {
+      color: var(--danger) !important;
+      font-weight: 500;
+    }
+
+    .loader-box {
+      display: none;
+      text-align: center;
+      padding: 28px 10px;
+    }
+
     .spinner {
-      width: 36px; height: 36px; border: 3px solid var(--border);
-      border-top-color: var(--accent); border-radius: 50%;
-      margin: 0 auto 14px; animation: spin 0.8s linear infinite;
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.8s linear infinite;
     }
 
-    .action-stack { margin-top: 16px; display: none; }
+    .action-stack {
+      margin-top: 16px;
+      display: none;
+    }
 
     .toast {
-      position: fixed; bottom: 24px; right: 24px;
-      background: #0f172a; color: #f8fafc; border: 1px solid var(--accent);
-      padding: 12px 18px; border-radius: 10px; font-size: 0.86rem; font-weight: 600;
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-      transform: translateY(80px); opacity: 0; transition: all 0.3s ease; z-index: 50;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 50;
     }
-    .toast.show { transform: translateY(0); opacity: 1; }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
 
     @media (max-width: 820px) {
-      .main-wrapper { grid-template-columns: 1fr; margin-top: 18px; }
-      .navbar { padding: 14px 16px; }
-      .status-pill { display: none; }
+      .main-wrapper {
+        grid-template-columns: 1fr;
+        margin-top: 18px;
+      }
+
+      .navbar {
+        padding: 14px 16px;
+      }
+
+      .status-pill {
+        display: none;
+      }
     }
   </style>
 </head>
+
 <body>
 
   <!-- Navbar -->
   <nav class="navbar">
     <div class="brand">
       <div class="brand-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" />
+          <path d="M2 17l10 5 10-5" />
+          <path d="M2 12l10 5 10-5" />
         </svg>
       </div>
       <div class="brand-text">
@@ -390,9 +625,29 @@
           <div id="locationDisplay" class="loc-info">📍 Detecting live GPS coordinates...</div>
           <button type="button" class="refresh-btn" onclick="fetchLocation()">↻ Refresh</button>
         </div>
-        <div id="emailDisplay" class="authority-badge">
-          ✉️ Routed Authority: complaints@mpurban.gov.in
+
+        <div id="authorityDisplay" class="authority-badge">
+          🏛️ Authority: Detecting local body...
         </div>
+
+        <div style="margin-top: 10px; display: flex; gap: 8px; align-items: center;">
+          <input type="email" id="emailInput" placeholder="Target municipal email (auto-filled or edit)"
+            style="flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); font-size: 0.82rem;" />
+          <a id="findEmailLink" href="https://pgportal.gov.in/" target="_blank"
+            style="display: none; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-hover); color: var(--accent); font-size: 0.78rem; font-weight: 600; text-decoration: none; white-space: nowrap;">🔍
+            Find Email</a>
+        </div>
+
+        <div id="nationalPortalNote"
+          style="display: none; margin-top: 8px; font-size: 0.75rem; color: var(--text-secondary);">
+          Email not pre-configured for this city. Enter it above or file directly on
+          <a href="https://pgportal.gov.in/" target="_blank"
+            style="color: var(--accent); text-decoration: underline;">CPGRAMS (All-India Portal)</a>.
+        </div>
+      </div>
+      <div id="emailDisplay" class="authority-badge">
+        ✉️ Routed Authority: complaints@mpurban.gov.in
+      </div>
       </div>
 
       <div class="section-label">
@@ -426,8 +681,11 @@
       <!-- Drag & Drop Fallback Zone -->
       <div class="drop-zone" id="dropZone" onclick="document.getElementById('imageInput').click()">
         <div class="upload-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
           </svg>
         </div>
         <div class="drop-title">Or drag & drop road, garbage, or civic issue photo</div>
@@ -439,7 +697,8 @@
         <img id="preview" alt="Selected Hazard Preview" />
         <div class="preview-actions">
           <button type="button" class="overlay-btn" onclick="openCamera()">📸 Retake</button>
-          <button type="button" class="overlay-btn" onclick="document.getElementById('imageInput').click()">🖼️ Gallery</button>
+          <button type="button" class="overlay-btn" onclick="document.getElementById('imageInput').click()">🖼️
+            Gallery</button>
         </div>
       </div>
 
@@ -459,7 +718,9 @@
       </div>
 
       <button id="analyzeBtn" class="btn btn-primary" onclick="analyzeImage()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
         Analyze Hazard with AI
       </button>
     </section>
@@ -474,14 +735,19 @@
       <div class="report-surface">
         <div id="emptyState" class="empty-state">
           <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
           </svg>
-          <p>Click a live photo or upload from gallery, then hit <strong>Analyze Hazard with AI</strong> to generate an official municipal complaint.</p>
+          <p>Click a live photo or upload from gallery, then hit <strong>Analyze Hazard with AI</strong> to generate an
+            official municipal complaint.</p>
         </div>
 
         <div id="loaderBox" class="loader-box">
           <div class="spinner"></div>
-          <p id="loaderText" style="font-size: 0.9rem; color: var(--text-secondary);">Analyzing road severity with Gemini Vision...</p>
+          <p id="loaderText" style="font-size: 0.9rem; color: var(--text-secondary);">Analyzing road severity with
+            Gemini Vision...</p>
         </div>
 
         <div id="reportText"></div>
@@ -489,7 +755,10 @@
 
       <div id="actionButtons" class="action-stack">
         <button class="btn btn-success" onclick="sendEmail()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
           Send Official Complaint Email
         </button>
         <button class="btn btn-outline" onclick="copyReport()">
@@ -633,6 +902,11 @@
 
     function fetchLocation() {
       const locDisplay = document.getElementById("locationDisplay");
+      const authDisplay = document.getElementById("authorityDisplay");
+      const emailInput = document.getElementById("emailInput");
+      const findEmailLink = document.getElementById("findEmailLink");
+      const nationalPortalNote = document.getElementById("nationalPortalNote");
+
       locDisplay.textContent = "📍 Detecting live GPS coordinates...";
 
       if (!navigator.geolocation) {
@@ -651,9 +925,21 @@
             });
             const data = await res.json();
             currentAddress = data.address;
-            targetEmail = data.target_email;
+            targetEmail = data.target_email || "";
+
             locDisplay.textContent = currentAddress;
-            document.getElementById("emailDisplay").textContent = `✉️ Routed Authority: ${targetEmail}`;
+            authDisplay.textContent = `🏛️ ${data.authority_name}`;
+            emailInput.value = targetEmail;
+
+            if (!data.is_verified) {
+              const query = encodeURIComponent(`${data.city || ""} ${data.state || ""} municipal corporation complaint email`.trim());
+              findEmailLink.href = `https://www.google.com/search?q=${query}`;
+              findEmailLink.style.display = "inline-block";
+              nationalPortalNote.style.display = "block";
+            } else {
+              findEmailLink.style.display = "none";
+              nationalPortalNote.style.display = "none";
+            }
           } catch {
             currentAddress = `📍 Location: Lat ${latitude.toFixed(5)}, Lng ${longitude.toFixed(5)}`;
             locDisplay.textContent = currentAddress;
@@ -717,14 +1003,21 @@
     }
 
     function sendEmail() {
+      const emailToSend = document.getElementById("emailInput").value.trim();
+      if (!emailToSend) {
+        showToast("Please enter the local municipal email or click 'Find Email'.");
+        document.getElementById("emailInput").focus();
+        return;
+      }
+
       const subject = encodeURIComponent("Urgent: Civic & Sanitation Hazard Report");
       const body = encodeURIComponent(generatedReport);
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
       if (isMobile) {
-        window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+        window.location.href = `mailto:${emailToSend}?subject=${subject}&body=${body}`;
       } else {
-        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(targetEmail)}&su=${subject}&body=${body}`;
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emailToSend)}&su=${subject}&body=${body}`;
         window.open(gmailUrl, "_blank");
       }
     }
@@ -737,4 +1030,5 @@
     window.onload = fetchLocation;
   </script>
 </body>
+
 </html>
